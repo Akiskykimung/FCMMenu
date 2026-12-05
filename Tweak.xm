@@ -25,7 +25,7 @@
 
 - (void)setObject:(id)value forKey:(NSString *)defaultName {
     if ([defaultName isEqualToString:@"cash"]) {
-        %orig(@(999999999));
+        %orig(@(999999999), defaultName);
         return;
     }
     %orig;
@@ -33,7 +33,7 @@
 
 - (void)setInteger:(NSInteger)value forKey:(NSString *)defaultName {
     if ([defaultName isEqualToString:@"cash"]) {
-        %orig(999999999);
+        %orig(999999999, defaultName);
         return;
     }
     %orig;
