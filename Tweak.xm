@@ -1,48 +1,33 @@
-#import <UIKit/UIKit.h>
+#import <Foundation/Foundation.h>
 #import <CoreFoundation/CoreFoundation.h>
+#import <substrate.h>
 
-// 1. Hook NSUserDefaults (Dùng containsString để quét rộng hơn)
+// Hook NSUserDefaults (Dành cho Unity)
 %hook NSUserDefaults
-
-- (id)objectForKey:(NSString *)defaultName {
-    if ([defaultName.lowercaseString containsString:@"cash"] || [defaultName.lowercaseString containsString:@"money"]) {
-        return @(999999999);
-    }
-    return %orig;
-}
-
 - (NSInteger)integerForKey:(NSString *)defaultName {
     if ([defaultName.lowercaseString containsString:@"cash"] || [defaultName.lowercaseString containsString:@"money"]) {
         return 999999999;
     }
     return %orig;
 }
-
-- (void)setObject:(id)value forKey:(NSString *)defaultName {
+- (id)objectForKey:(NSString *)defaultName {
     if ([defaultName.lowercaseString containsString:@"cash"] || [defaultName.lowercaseString containsString:@"money"]) {
-        %orig(@(999999999), defaultName);
-        return;
-    }
-    %orig;
-}
-
-- (void)setInteger:(NSInteger)value forKey:(NSString *)defaultName {
-    if ([defaultName.lowercaseString containsString:@"cash"] || [defaultName.lowercaseString containsString:@"money"]) {
-        %orig(999999999, defaultName);
-        return;
-    }
-    %orig;
-}
-
-%end
-
-// 2. Hook CFPreferences (Dành cho các game Unity dùng lõi iOS)
-%hook NSObject
-+ (id)CFPreferencesCopyAppValue_orig:(CFStringRef)key appID:(CFStringRef)appID {
-    NSString *keyStr = (__bridge NSString *)key;
-    if ([keyStr.lowercaseString containsString:@"cash"] || [keyStr.lowercaseString containsString:@"money"]) {
         return @(999999999);
     }
     return %orig;
 }
 %end
+
+// Hook CFPreferences (Dành cho iOS gốc)
+static CFPropertyListRef (*orig_CFPreferencesCopyAppValue)(CFStringRef key, CFStringRef applicationID);
+static CFPropertyListRef new_CFPreferencesCopyAppValue(CFStringRef key, CFStringRef applicationID) {
+    NSString *keyStr = (__bridge NSString *)key;
+    if ([keyStr.lowercaseString containsString:@"cash"] || [keyStr.lowercaseString containsString:@"money"]) {
+        return (__bridge_retained CFPropertyListRef)@(999999999);
+    }
+    return orig_CFPreferencesCopyAppValue(key, applicationID);
+}
+
+%ctor {
+    MSHookFunction((void *)CFPreferencesCopyAppValue, (void *)new_CFPreferencesCopyAppValue, (void **)&orig_CFPreferencesCopyAppValue);
+}
