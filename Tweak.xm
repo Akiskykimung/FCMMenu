@@ -1,20 +1,20 @@
 #import <Foundation/Foundation.h>
+#import <substrate.h>
 
-%hook NSUserDefaults
-
-- (NSInteger)integerForKey:(NSString *)defaultName {
-    if ([defaultName.lowercaseString containsString:@"cash"] || [defaultName.lowercaseString containsString:@"money"]) {
-        return 999999999;
-    }
-    return %orig;
+// Hook vào hàm kiểm tra va chạm của Unity
+%hook UnityEngine_Physics
++ (bool)CheckCapsule:(void*)start end:(void*)end radius:(float)radius layerMask:(int)layerMask {
+    return false; // Luôn trả về false (không có va chạm)
 }
 
-- (void)setInteger:(NSInteger)value forKey:(NSString *)defaultName {
-    if ([defaultName.lowercaseString containsString:@"cash"] || [defaultName.lowercaseString containsString:@"money"]) {
-        %orig(999999999, defaultName);
-        return;
-    }
-    %orig;
++ (bool)CheckSphere:(void*)position radius:(float)radius layerMask:(int)layerMask {
+    return false;
 }
+%end
 
+// Hook hàm va chạm trực tiếp
+%hook UnityEngine_Collision
+- (void)OnCollisionEnter:(id)collision {
+    // Không làm gì cả, bỏ qua va chạm
+}
 %end
